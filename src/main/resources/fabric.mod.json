@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "automaticelytra",
+	"version": "1.0",
+	"name": "AutomaticElytra",
+	"description": "一个简单的自动鞘翅mod，如果玩家背包里存在鞘翅，滞空时只需按下空格便会自动装备鞘翅并进入滑翔状态，落地时也会自动将鞘翅放回原处。",
+	"authors": [
+		"Yaoluna"
+	],
+	"contact": {
+		"homepage": "https://github.com/ImReak",
+		"sources": "https://github.com/ImReak/AutomaticElytra"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/automaticelytra/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"yaoluna.automaticelytra.AutomaticElytra"
+		]
+	},
+	"mixins": [
+		"automaticelytra.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": "~1.21.10",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
