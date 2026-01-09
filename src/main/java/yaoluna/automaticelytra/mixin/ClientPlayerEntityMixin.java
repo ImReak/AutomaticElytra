@@ -4,11 +4,18 @@ package yaoluna.automaticelytra.mixin;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ItemEnchantmentsComponent;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
@@ -113,15 +120,22 @@ public class ClientPlayerEntityMixin {
     }
 
     private int findFirstElytraSlotId(ScreenHandler sh, ClientPlayerEntity player) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world == null) return -1;
+
+        RegistryEntry<Enchantment> bindingCurse =
+                client.world.getRegistryManager().getEntryOrThrow(Enchantments.BINDING_CURSE);
+
         for (int slotId = 0; slotId < sh.slots.size(); slotId++) {
             Slot s = sh.slots.get(slotId);
             if (s.inventory != player.getInventory()) continue;
             int idx = s.getIndex();
             if ((idx < 0 || idx > 35) && idx != 40) continue;
             ItemStack st = s.getStack();
-            if (!st.isEmpty() && st.getItem() == Items.ELYTRA) {
-                return slotId;
-            }
+            if (st.isEmpty() || st.getItem() != Items.ELYTRA) continue;
+            ItemEnchantmentsComponent ench = st.get(DataComponentTypes.ENCHANTMENTS);
+            if (ench != null && ench.getLevel(bindingCurse) > 0) continue;
+            return slotId;
         }
         return -1;
     }
